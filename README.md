@@ -1,59 +1,59 @@
 # sync-omniroute-to-opencode
 
-Sinkronkan daftar model dari [OmniRoute](https://github.com/danielmiessler/OmniRoute) ke konfigurasi [opencode](https://opencode.ai) secara otomatis.
+Sync the model list from [OmniRoute](https://github.com/danielmiessler/OmniRoute) into your [opencode](https://opencode.ai) configuration automatically.
 
-Tidak perlu lagi menyalin-tempel ID model satu per satu. Jalankan satu skrip, dan `opencode.json` langsung berisi semua model yang tersedia di OmniRoute.
+No more copy-pasting model IDs one by one. Run one script and `opencode.json` instantly contains every model available in OmniRoute.
 
-## Fitur
+## Features
 
-- Mengambil daftar model langsung dari endpoint `/v1/models` OmniRoute.
-- Menulis hasilnya ke `~/.config/opencode/opencode.json` tanpa menimpa provider lain.
-- Hanya memperbarui blok `provider.omniroute.models` — konfigurasi lain tetap utuh.
-- Tanpa dependensi tambahan, hanya pakai pustaka standar Python.
+- Pulls the model list directly from OmniRoute's `/v1/models` endpoint.
+- Writes the result to `~/.config/opencode/opencode.json` without touching other providers.
+- Updates only the `provider.omniroute.models` block — your other config stays intact.
+- Zero extra dependencies — uses only the Python standard library.
 
-## Prasyarat
+## Requirements
 
 - Python 3.7+
-- OmniRoute berjalan di `http://localhost:20128`
-- opencode sudah terpasang dan memiliki file `~/.config/opencode/opencode.json`
+- OmniRoute running on `http://localhost:20128`
+- opencode installed with an existing `~/.config/opencode/opencode.json`
 
-## Instalasi
+## Installation
 
 ```bash
 git clone https://github.com/machfudin/sync-omniroute-to-opencode.git
 cd sync-omniroute-to-opencode
 ```
 
-## Penggunaan
+## Usage
 
 ```bash
 python sync_omniroute.py
 ```
 
-Output yang diharapkan:
+Expected output:
 
 ```
-[+] Menghubungi OmniRoute di http://localhost:20128/v1/models...
-[✔] Berhasil! Total 42 model OmniRoute tersinkronisasi ke:
+[+] Fetching models from OmniRoute at http://localhost:20128/v1/models...
+[OK] Done! 42 OmniRoute models synced to:
     /home/user/.config/opencode/opencode.json
 ```
 
-## Konfigurasi
+## Configuration
 
-Ubah variabel di bagian atas `sync_omniroute.py` jika setup Anda berbeda:
+Edit the variables at the top of `sync_omniroute.py` if your setup differs:
 
-| Variabel          | Default                                      | Keterangan                          |
-| ----------------- | -------------------------------------------- | ----------------------------------- |
-| `PORT`            | `20128`                                      | Port tempat OmniRoute berjalan      |
-| `OMNIROUTE_URL`   | `http://localhost:{PORT}`                     | URL dasar OmniRoute                 |
-| `CONFIG_PATH`     | `~/.config/opencode/opencode.json`           | Lokasi file konfigurasi opencode    |
+| Variable        | Default                            | Description                          |
+| --------------- | ---------------------------------- | ------------------------------------ |
+| `PORT`          | `20128`                            | Port where OmniRoute is running      |
+| `OMNIROUTE_URL` | `http://localhost:{PORT}`           | Base URL of OmniRoute                |
+| `CONFIG_PATH`   | `~/.config/opencode/opencode.json` | Path to your opencode config file    |
 
-## Cara Kerja
+## How It Works
 
-1. Skrip memanggil `GET /v1/models` pada OmniRoute.
-2. Setiap model diubah menjadi entri `{"name": "<id>"}` di bawah `provider.omniroute.models`.
-3. File `opencode.json` yang ada dibaca, bagian `omniroute` diperbarui, lalu disimpan kembali.
+1. The script calls `GET /v1/models` on OmniRoute.
+2. Each model is turned into an `{"name": "<id>"}` entry under `provider.omniroute.models`.
+3. The existing `opencode.json` is read, the `omniroute` block is updated, and the file is written back.
 
-## Lisensi
+## License
 
 MIT
