@@ -1,0 +1,7 @@
+# Security exclusions for sensitive account credentials
+grok_accounts.txt
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class

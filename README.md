@@ -1,82 +1,81 @@
-# sync-omniroute-to-opencode
+# Config Utilities
 
-Sync the model list from [OmniRoute](https://github.com/danielmiessler/OmniRoute) into your [opencode](https://opencode.ai) configuration automatically.
+A small collection of local configuration helpers for keeping OmniRoute and opencode in sync.
 
-No more copy-pasting model IDs one by one. Run one script and `opencode.json` instantly contains every model available in OmniRoute.
+This workspace is organized as practical scripts rather than a packaged application. Each folder contains a focused utility, its own usage notes, and any example files needed to run it safely.
 
-## Features
+## What's Included
 
-- Pulls the model list directly from OmniRoute's `/v1/models` endpoint.
-- Authenticates with your OmniRoute API key (loaded from `.env`).
-- Writes the result to `~/.config/opencode/opencode.json` without touching other providers.
-- Updates only the `provider.omniroute.models` block — your other config stays intact.
-- Preserves your existing `provider.omniroute.options` (baseURL and apiKey); the apiKey is never overwritten with a placeholder.
-- Zero extra dependencies — uses only the Python standard library.
+| Folder | Purpose |
+| --- | --- |
+| [`omniroute/`](./omniroute/) | OmniRoute-related utilities and documentation. |
+| [`omniroute/get-models-omniroute-opencode/`](./omniroute/get-models-omniroute-opencode/) | Syncs the available OmniRoute model list into `~/.config/opencode/opencode.json`. |
+| [`omniroute/inject-bulk-grok-build-cli-to-omniroute/`](./omniroute/inject-bulk-grok-build-cli-to-omniroute/) | Imports Grok CLI OAuth accounts into OmniRoute's local SQLite database. |
 
 ## Requirements
 
 - Python 3.7+
-- OmniRoute running on `http://localhost:20128`
-- A valid OmniRoute API key (`OMNIROUTE_API_KEY`) — see `omniroute keys`
-- opencode installed with an existing `~/.config/opencode/opencode.json`
+- [OmniRoute](https://github.com/danielmiessler/OmniRoute) installed and configured locally
+- [opencode](https://opencode.ai) installed, for the model sync helper
+- A valid OmniRoute API key, for syncing models
 
-## Installation
+> [!IMPORTANT]
+> This repository is for local configuration automation. Some workflows touch credentials, OAuth tokens, and local SQLite databases. Keep real `.env` files, account dumps, and database backups out of version control.
+
+## Quick Start
+
+Use the README in the utility folder you need.
+
+Sync OmniRoute models into opencode:
 
 ```bash
-git clone https://github.com/machfudin/sync-omniroute-to-opencode.git
-cd sync-omniroute-to-opencode
+cd omniroute/get-models-omniroute-opencode
 cp .env.example .env
-# then edit .env and set OMNIROUTE_API_KEY to your real key
-```
-
-> `.env` is gitignored so your secret is never committed. `.env.example` is the safe template you check in.
-
-## Usage
-
-```bash
 python sync_omniroute.py
 ```
 
-Expected output:
+Inject Grok CLI accounts into OmniRoute:
 
-```
-[+] Fetching models from OmniRoute at http://localhost:20128/v1/models...
-[OK] Done! 1846 OmniRoute models synced to:
-    /home/user/.config/opencode/opencode.json
-```
-
-If the API key is missing or wrong, the script exits with an authentication error instead:
-
-```
-[!] Failed to fetch models: HTTP 401
-    Check that OMNIROUTE_API_KEY is set (in .env) and OmniRoute is running on port 20128.
+```bash
+cd omniroute/inject-bulk-grok-build-cli-to-omniroute
+cp grok_accounts.txt.example grok_accounts.txt
+python inject_grok_omniroute.py
 ```
 
-## Configuration
+## Project Structure
 
-### Environment variables (`.env`)
+```text
+.
+├── README.md
+└── omniroute/
+    ├── README.md
+    ├── get-models-omniroute-opencode/
+    │   ├── README.md
+    │   ├── sync_omniroute.py
+    │   └── .env.example
+    └── inject-bulk-grok-build-cli-to-omniroute/
+        ├── README.md
+        ├── inject_grok_omniroute.py
+        └── grok_accounts.txt.example
+```
 
-| Variable           | Required | Description                                                  |
-| ------------------ | -------- | ------------------------------------------------------------ |
-| `OMNIROUTE_API_KEY`| yes      | OmniRoute server API key, sent as `Authorization: Bearer`.   |
+## Safety Notes
 
-### Script variables (top of `sync_omniroute.py`)
+- `.env` files are ignored and should contain real API keys only on your machine.
+- `grok_accounts.txt` is ignored because it contains OAuth access and refresh tokens.
+- The Grok injector creates a SQLite backup before writing to the OmniRoute database.
+- Review generated changes to `~/.config/opencode/opencode.json` before relying on them in daily use.
 
-| Variable        | Default                            | Description                          |
-| --------------- | ---------------------------------- | ------------------------------------ |
-| `PORT`          | `20128`                            | Port where OmniRoute is running      |
-| `OMNIROUTE_URL` | `http://localhost:{PORT}`           | Base URL of OmniRoute                |
-| `CONFIG_PATH`   | `~/.config/opencode/opencode.json` | Path to your opencode config file    |
+## Utilities
 
-If `OMNIROUTE_API_KEY` is not set in the environment, the script falls back to the `apiKey` already stored in your opencode config so an existing setup keeps working.
+### Sync OmniRoute Models To opencode
 
-## How It Works
+Fetches models from OmniRoute's OpenAI-compatible `/v1/models` endpoint and writes them to the `provider.omniroute.models` block in opencode config.
 
-1. The script loads `.env` (if present) into the environment, then reads `OMNIROUTE_API_KEY`.
-2. It calls `GET /v1/models` on OmniRoute with an `Authorization: Bearer <key>` header.
-3. Each model is turned into an `{"name": "<id>"}` entry under `provider.omniroute.models`.
-4. The existing `opencode.json` is read, the `omniroute` options (baseURL/apiKey) are preserved, the `models` block is refreshed, and the file is written back.
+See [`omniroute/get-models-omniroute-opencode/README.md`](./omniroute/get-models-omniroute-opencode/README.md).
 
-## License
+### Inject Grok CLI Accounts Into OmniRoute
 
-MIT
+Reads one or more Grok OAuth account JSON blocks and upserts them into OmniRoute's `provider_connections` table as `grok-cli` OAuth connections.
+
+See [`omniroute/inject-bulk-grok-build-cli-to-omniroute/README.md`](./omniroute/inject-bulk-grok-build-cli-to-omniroute/README.md).

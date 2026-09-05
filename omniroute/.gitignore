@@ -1,0 +1,9 @@
+# Credentials and secrets
+.env
+*.env
+grok_accounts.txt
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
